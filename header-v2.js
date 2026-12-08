@@ -5,8 +5,8 @@
  *   <app-header active="billing"></app-header>
  *
  * active: billing | diagref | assessment | specialty | fractures |
- *         ai-search | sedation | calc | updates
- * Legacy keys diag / ai-billing / ai-diag are aliased (see ALIASES).
+ *         sedation | calc | updates
+ * Legacy keys diag / ai-search / ai-billing / ai-diag are aliased (see ALIASES).
  *
  * To try it:  in any page, change
  *     <script src="header.js"></script>
@@ -226,8 +226,9 @@ const CSS = `
    Map each onto the rail item that now covers it, so it highlights. */
 const ALIASES = {
   'diag':       'billing',   // standalone diagnostic search -> unified search
-  'ai-billing': 'ai-search', // split AI pages -> unified AI search
-  'ai-diag':    'ai-search',
+  'ai-search':  'billing',   // AI Search is now a mode of the main search
+  'ai-billing': 'billing',
+  'ai-diag':    'billing',
 };
 
 const SOB_URL = 'https://www.ontario.ca/files/2026-08/moh-schedule-benefit-effective-2026-04-01.pdf';
@@ -252,7 +253,6 @@ const ICONS = {
 const RAIL = [
   { label: null, items: [
     { key: 'billing',   href: '/',     label: 'Search',    icon: ICONS.search },
-    { key: 'ai-search', href: 'ai-search.html', label: 'AI search', icon: ICONS.spark },
   ]},
   { label: 'Billing codes', items: [
     { key: 'assessment', href: 'assessment.html', label: 'Assessment',  icon: ICONS.doc },
@@ -376,7 +376,6 @@ class AppHeader extends HTMLElement {
 
       <nav class="sc-tabbar" aria-label="Main">
         ${tab('/', ICONS.search, 'Search', active === 'billing')}
-        ${tab('ai-search.html', ICONS.spark, 'AI', active === 'ai-search')}
         <button type="button" id="scBrowse" class="${browseKeys.includes(active) ? 'sc-on' : ''}">
           <span style="display:flex;align-items:center;justify-content:center;height:20px">${ICONS.list}</span>
           <span class="sc-t-lbl">Browse</span>
