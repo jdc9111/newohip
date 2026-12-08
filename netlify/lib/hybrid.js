@@ -12,10 +12,17 @@ var RRF_K = 60;
 
 // Filler words never count as keyword matches ("shoulder reduction with
 // sedation" matched "Delivery - With Other Complications" on "with").
-var STOPWORDS = { a: 1, an: 1, and: 1, at: 1, by: 1, for: 1, from: 1, in: 1, is: 1, of: 1, on: 1, or: 1, the: 1, to: 1, with: 1 };
+// Everyday words in described scenarios are filler too: "toddler's arm got
+// pulled, now won't use it" matched 304 drug abuse on "use" ("opioid use").
+var STOPWORDS = { a: 1, an: 1, and: 1, at: 1, by: 1, for: 1, from: 1, in: 1, is: 1, of: 1, on: 1, or: 1, the: 1, to: 1, with: 1,
+  it: 1, its: 1, now: 1, got: 1, get: 1, gets: 1, use: 1, used: 1, uses: 1, using: 1, was: 1, were: 1, be: 1, been: 1,
+  has: 1, had: 1, have: 1, he: 1, she: 1, his: 1, her: 1, they: 1, their: 1, this: 1, that: 1, my: 1, our: 1, but: 1, then: 1 };
 
 function tokenize(s) {
-  return String(s).toLowerCase().replace(/[^a-z0-9&+]+/g, ' ').trim().split(' ')
+  // Drop contraction endings first: "won't" split into "won" + "t", and "t"
+  // matched T.B. (010) and P.E.T. (642).
+  return String(s).toLowerCase().replace(/[’']/g, "'").replace(/n't\b/g, '').replace(/'(s|t|re|ve|ll|d|m)\b/g, '')
+    .replace(/[^a-z0-9&+]+/g, ' ').trim().split(' ')
     .filter(function(t) { return t && !STOPWORDS[t]; });
 }
 
