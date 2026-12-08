@@ -7,18 +7,31 @@
 [functions]
   node_bundler = "esbuild"
 
-# ai-billing.html and ai-diag.html were merged into a single AI Search page
-# that returns both billing and diagnostic code suggestions. force = true so
-# the redirect wins over the still-present (now unlinked) static files.
+# AI Search is now a mode of the main search (the Codes · AI Search switch
+# in the search box); /?ai=1 opens the page with AI on. ai-billing.html and
+# ai-diag.html were earlier split AI pages. force = true so the redirects win
+# over the still-present (now unlinked) static files.
+[[redirects]]
+  from = "/ai-search.html"
+  to = "/?ai=1"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/ai-search"
+  to = "/?ai=1"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/ai-billing.html"
-  to = "/ai-search.html"
+  to = "/?ai=1"
   status = 301
   force = true
 
 [[redirects]]
   from = "/ai-diag.html"
-  to = "/ai-search.html"
+  to = "/?ai=1"
   status = 301
   force = true
 
