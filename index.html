@@ -1179,7 +1179,7 @@ async function aiSearch(source) {
   aiShownFor = query;
   document.getElementById('aiEnterHint').innerHTML = '';
   renderSponsor();
-  gtag('event', 'ai_search', { source: source || 'enter' });
+  gtag('event', 'ai_search', { search_trigger: source || 'enter' });
 
   aiBox.innerHTML = '<div class="ai-results sc-card"><div class="ai-results-header"><span class="ai-spinner"></span>Searching…</div></div>';
   kindN.billing = kindN.diag = null;
