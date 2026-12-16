@@ -16,7 +16,7 @@
  *   component positions itself and sets the body offset itself.
  */
 
-const RAIL_W = 232;
+const RAIL_W = 240;
 const RAIL_W_MINI = 56;
 const MOBILE_BP = 900;
 const STORE_KEY = 'sc_rail_collapsed';
@@ -72,12 +72,11 @@ const CSS = `
     white-space: nowrap; overflow: hidden;
   }
   .sc-rail a.sc-item:hover { background: rgba(255,255,255,0.14); color: #fff; }
-  .sc-rail a.sc-item.sc-sub { padding-left: 35px; }
   .sc-rail a.sc-item.sc-on {
     background: #fff; color: ${C.railDeep}; font-weight: 700;
   }
   .sc-rail a.sc-item.sc-on:hover { background: #fff; }
-  .sc-ico { width: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .sc-ico { width: 19px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 
   .sc-spring { flex: 1; min-height: 8px; }
   .sc-foot { display: flex; flex-direction: column; gap: 8px; padding: 0 4px 2px; }
@@ -107,6 +106,33 @@ const CSS = `
   }
   .sc-collapse:hover { background: rgba(255,255,255,0.3); }
 
+  .sc-rail, .sc-shell .sc-mtop {
+    background: white; color: #10234d; border-right: 1px solid #dae3f0;
+  }
+  .sc-shell .sc-mtop a.sc-cta { min-height:44px; display:flex; align-items:center; }
+  .sc-shell .sc-mtop { border-bottom: 1px solid #dae3f0; }
+  .sc-rail .sc-brand-txt b, .sc-mtop .sc-brand-txt b, .sc-rail a.sc-item, .sc-rail a.sc-sob, .sc-collapse,
+  .sc-rail .sc-acct, .sc-rail .sc-acct button, .sc-rail .sc-acct a { color: inherit; }
+  .sc-rail .sc-collapse { background:#edf3fa; font-size:18px; }
+  .sc-rail a.sc-item { font-size: 15px; gap: 12px; }
+  .sc-rail .sc-lbl { color: #596b83; font-size:11px; }
+  .sc-rail .sc-ico svg { width: 18px; height: 18px; stroke-width: 1.8; }
+  .sc-rail a.sc-item:is(:hover,.sc-on), .sc-rail a.sc-sob:hover,
+  .sc-rail .sc-acct button:hover, .sc-collapse:hover, .sc-shell .sc-rail a.sc-cta:hover,
+  .sc-shell .sc-rail a.sc-cta.sc-cta-on { background: #deebff; color: #10234d; }
+  .sc-rail :focus-visible, .sc-rail .sc-acct button:focus-visible, .sc-rail a.sc-sob:focus-visible { outline: 2px solid #225adc; }
+  .sc-shell :is(.sc-rail,.sc-mtop) a.sc-cta { color: #10234d; background: transparent; text-align: left; padding: 6px 4px; }
+  .sc-cta .sc-txt::before, .sc-mtop .sc-cta::before {
+    content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    background: #ffbd12; margin-right: 9px;
+  }
+  .sc-foot { border-top: 1px solid #dae3f0; padding-top: 10px; }
+  @media (max-height: 800px) {
+    .sc-rail { gap: 9px; }
+    .sc-rail a.sc-item { min-height: 34px; padding-block: 6px; }
+    .sc-foot { gap: 3px; }
+  }
+
   /* collapsed: icon strip */
   body.sc-rail-collapsed .sc-rail { padding: 14px 6px; align-items: stretch; }
   body.sc-rail-collapsed .sc-lbl,
@@ -114,14 +140,10 @@ const CSS = `
   body.sc-rail-collapsed .sc-txt,
   body.sc-rail-collapsed .sc-foot .sc-sob { display: none; }
   body.sc-rail-collapsed .sc-rail a.sc-item { justify-content: center; padding: 9px 0; gap: 0; }
-  body.sc-rail-collapsed .sc-rail a.sc-item.sc-sub { padding-left: 0; }
   body.sc-rail-collapsed .sc-brand { justify-content: center; padding: 0 0 2px; }
   body.sc-rail-collapsed .sc-collapse { position: static; align-self: center; margin-bottom: 4px; }
   body.sc-rail-collapsed .sc-rail a.sc-cta { padding: 10px 0; font-size: 11px; }
 
-  /* Sub-items read as indented text when expanded — the indent carries the
-     grouping — so their icons stay hidden until the rail collapses. */
-  .sc-rail a.sc-item.sc-sub .sc-ico { display: none; }
   body.sc-rail-collapsed .sc-rail a.sc-item .sc-ico { display: flex; width: 20px; }
   body.sc-rail-collapsed .sc-ico svg { width: 19px; height: 19px; }
 
@@ -319,16 +341,15 @@ class AppHeader extends HTMLElement {
     const favView = new URLSearchParams(location.search).get('fav');
     if (active === 'billing' && (favView === 'billing' || favView === 'diag')) active = 'fav-' + favView;
     document.body.classList.add('sc-shell');
-    if (localStorage.getItem(STORE_KEY) === '1') {
-      document.body.classList.add('sc-rail-collapsed');
-    }
+    try {
+      if (localStorage.getItem(STORE_KEY) === '1') document.body.classList.add('sc-rail-collapsed');
+    } catch {}
 
     const groups = RAIL.map(g => {
       const items = g.items.map(it => {
         const on = it.key === active ? ' sc-on' : '';
-        const sub = g.label ? ' sc-sub' : '';
         const ico = it.icon ? `<span class="sc-ico">${it.icon}</span>` : '';
-        return `<a href="${it.href}" class="sc-item${sub}${on}" title="${g.label ? g.label + ' — ' + it.label : it.label}">` +
+        return `<a href="${it.href}" class="sc-item${on}" title="${g.label ? g.label + ' — ' + it.label : it.label}">` +
                `${ico}<span class="sc-txt">${it.label}</span></a>`;
       }).join('');
       const lbl = g.label ? `<span class="sc-lbl">${g.label}</span>` : '';
@@ -369,7 +390,7 @@ class AppHeader extends HTMLElement {
 
       <div class="sc-mtop">
         <img src="shiftcodes-mark.svg" alt="">
-        <span class="sc-brand-txt">Shift<b style="color:${C.accent}">Codes</b></span>
+        <span class="sc-brand-txt">Shift<b>Codes</b></span>
         <span class="sc-spring"></span>
         <a href="updates.html" class="sc-cta">Apr 1</a>
       </div>
@@ -401,7 +422,7 @@ class AppHeader extends HTMLElement {
     const collapse = this.querySelector('#scCollapse');
     collapse.addEventListener('click', () => {
       const now = document.body.classList.toggle('sc-rail-collapsed');
-      localStorage.setItem(STORE_KEY, now ? '1' : '0');
+      try { localStorage.setItem(STORE_KEY, now ? '1' : '0'); } catch {}
       collapse.textContent = now ? '›' : '‹';
       collapse.setAttribute('aria-label', now ? 'Expand navigation' : 'Collapse navigation');
     });

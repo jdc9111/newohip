@@ -36,7 +36,6 @@
 <link rel="stylesheet" href="steel.css?v=5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500..700&display=swap">
 <link rel="stylesheet" href="sponsor.css?v=2">
-<link rel="stylesheet" href="pace.css?v=1">
 <style>
   /* Shared foundation (tokens, toolbar, table, chips, empty states) → steel.css
      Header/nav → header-v2.js. Only index-specific rules live here. */
@@ -179,7 +178,6 @@
 
   /* ── Mobile ── */
   @media (max-width: 640px) {
-    .search-bar.scrolled .search-examples { display: none; }
     .reminder-banner { padding: 12px; }
 
     #tbl { display: none !important; }
@@ -215,43 +213,6 @@
     .card-ext-note ul { margin: 4px 0 0 14px; }
     .card-ext-note li { margin-bottom: 2px; }
   }
-  /* ── Codes · AI Search switch, inside the search box ──
-     AI Search used to be its own page. The switch is never grey on the AI
-     side (amber even when off) so it's noticed; NEW until first used. */
-  .search-wrap .sc-input { padding-right: 206px; }
-  .search-wrap > svg { transition: color .15s; }
-  .mode-switch {
-    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
-    display: inline-flex; gap: 3px; padding: 3px;
-    background: var(--sc-surface); border: 1px solid var(--sc-line); border-radius: 9px;
-  }
-  .mode-switch button {
-    position: relative; display: inline-flex; align-items: center; gap: 5px;
-    font: 600 0.8rem var(--sc-sans); color: var(--sc-muted);
-    background: none; border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer;
-  }
-  .mode-switch button[aria-checked="true"] { background: #fff; color: var(--sc-ink); box-shadow: 0 1px 2px rgba(15,26,36,.12); }
-  .mode-switch .mode-ai { color: #7A5A0E; background: var(--sc-accent-wash); box-shadow: inset 0 0 0 1px var(--sc-accent-line); }
-  .mode-switch .mode-ai:hover { background: #FFEFC7; }
-  .mode-switch .mode-ai[aria-checked="true"] { background: var(--sc-accent); color: var(--sc-accent-ink); box-shadow: 0 1px 2px rgba(15,26,36,.15); }
-  .mode-switch .short { display: none; }
-  .mode-new {
-    position: absolute; top: -9px; right: -6px; pointer-events: none;
-    font: 700 0.58rem var(--sc-sans); letter-spacing: .04em;
-    background: var(--sc-rail); color: #fff; border-radius: 999px; padding: 2px 5px;
-  }
-  @keyframes aiNudge { 0%,100% { transform: none; } 30% { transform: scale(1.08); } 60% { transform: scale(.98); } }
-  @keyframes aiRing { 0% { box-shadow: 0 0 0 0 rgba(255,197,61,.7); } 100% { box-shadow: 0 0 0 9px rgba(255,197,61,0); } }
-  .mode-switch .mode-ai.pulse { animation: aiNudge .6s ease, aiRing 1.1s ease-out 2; }
-  body.fav-view .mode-switch { display: none; }
-  body.fav-view .search-wrap .sc-input { padding-right: 14px; }
-
-  /* AI mode: the box turns amber, like the old AI page. */
-  body.ai-mode .search-wrap .sc-input { background: var(--sc-accent-wash); border-color: var(--sc-accent-line); }
-  body.ai-mode .search-wrap .sc-input:focus { border-color: #E0AE2A; box-shadow: 0 0 0 3px rgba(255,197,61,.32); }
-  body.ai-mode .search-wrap > svg { color: #A87A12; }
-  .hint kbd { font: 600 0.68rem var(--sc-mono); letter-spacing: 0; border: 1px solid var(--sc-line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; color: var(--sc-ink); }
-
   /* Which parts belong to which mode. */
   body:not(.ai-mode) #searchHint,
   body:not(.ai-mode) #aiExamples,
@@ -271,7 +232,7 @@
     border: 1px dashed var(--sc-accent-line); background: var(--sc-accent-wash);
   }
   .ai-nudge:hover { border-style: solid; }
-  #ai-nudge[hidden], #ai-disclaimer[hidden], .mode-new[hidden] { display: none; }
+  #ai-nudge[hidden], #ai-disclaimer[hidden] { display: none; }
   .ai-nudge .go { margin-left: auto; white-space: nowrap; font-weight: 700; color: #7A5A0E; }
 
   /* AI Search results (moved from ai-search.html). */
@@ -289,9 +250,6 @@
   #ai-disclaimer { margin-top: 16px; }
 
   @media (max-width: 640px) {
-    .search-wrap .sc-input { padding-right: 122px; }
-    .mode-switch .long { display: none; }
-    .mode-switch .short { display: inline; }
     .ai-results { background: none; border: none; border-radius: 0; overflow: visible; }
     .ai-results table { display: none !important; }
     .ai-results-header, .section-error { background: #fff; border: 1px solid var(--sc-line); border-radius: 10px; }
@@ -308,59 +266,43 @@
     border: 1px solid var(--sc-accent-line); border-radius: 4px; padding: 1px 5px;
   }
 </style>
-<script src="header-v2.js?v=32"></script>
+<script src="header-v2.js?v=33"></script>
 <script src="diagData.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="favourites.js?v=7"></script>
+<link rel="stylesheet" href="search-ui.css">
 </head>
 <body>
 
 <app-header active="billing"></app-header>
 
-<div class="pace-strip" id="pace-strip" role="region" aria-label="Announcement">
-  <span class="ps-new">New</span>
-  <span class="ps-msg"><b>Pace</b> — a private shift tracker for ER clinicians<span class="ps-short">: patients/hr, acuity and flow, just for you</span>. Early access is open.</span>
-  <a class="ps-cta" href="https://pace.shiftcodes.ca/?utm_source=shiftcodes&amp;utm_medium=strip&amp;utm_campaign=pace_launch">Join early access</a>
-  <button class="ps-x" type="button" aria-label="Dismiss announcement">×</button>
-</div>
-<script>try { if (localStorage.getItem('pace-strip-dismissed') === '1') document.getElementById('pace-strip').hidden = true; } catch (e) {}</script>
 
 <div id="reminder-banner" style="display:none"></div>
 
 <div class="search-bar">
   <div class="search-toolbar">
-  <h1 class="sc-tagline">OHIP <i>billing &amp; diagnostic </i>codes for <span>Ontario emergency physicians</span></h1>
-  <div class="search-wrap sc-input-wrap">
-    <svg id="searchIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-    </svg>
-    <input id="query" class="sc-input" type="search" enterkeyhint="search" placeholder="Search code, procedure, or diagnosis…" autocomplete="off">
-    <div class="mode-switch" role="radiogroup" aria-label="Search mode">
-      <button type="button" role="radio" aria-checked="true" data-mode="codes" onclick="setSearchMode('codes', 'toggle')">Codes</button>
-      <button type="button" role="radio" aria-checked="false" data-mode="ai" class="mode-ai" title="Finds codes by meaning, not exact words" onclick="setSearchMode('ai', 'toggle')">✦ <span class="long">AI Search</span><span class="short">AI</span><span class="mode-new" id="aiNew" hidden>NEW</span></button>
-    </div>
-    <script>if (matchMedia('(min-width: 641px)').matches) document.getElementById('query').focus();</script>
+  <h1 class="sc-tagline">OHIP billing &amp; diagnostic codes<span>For Ontario emergency physicians</span></h1>
+  <div class="mode-switch" role="radiogroup" aria-label="Search mode">
+    <button role="radio" aria-checked="true" data-mode="codes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Quick Search</button>
+    <button role="radio" aria-checked="false" data-mode="ai" class="mode-ai" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 1Q13 11 23 12Q13 13 12 23Q11 13 1 12Q11 11 12 1Z"/></svg> AI Search</button>
   </div>
-  <p class="hint" id="searchHint"><span id="aiEnterHint"></span><span class="sc-phi">No patient names or identifiers</span></p>
+  <div id="searchHint" role="status"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 2L3 6V12Q4 18 12 22Q20 18 21 12V6Z M8 12L11 15L16 9"/></svg> Do not enter patient names or identifiers.</div>
+  <div class="search-wrap sc-input-wrap">
+    <svg id="searchIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="query" class="sc-input" type="search" aria-label="Search codes" enterkeyhint="search" placeholder="Search code, procedure or diagnosis…" autocomplete="off">
+    <kbd>/</kbd><button id="clearQuery" aria-label="Clear search" hidden>×</button>
+  </div>
   <div class="search-examples" id="aiExamples">
-    <span class="search-chip" onclick="aiExample('Shoulder dislocation reduction')">shoulder dislocation</span>
-    <span class="search-chip" onclick="aiExample('Afib')">afib</span>
-    <span class="search-chip" onclick="aiExample('I&amp;D abscess')">abscess I&amp;D</span>
-    <span class="search-chip chip-toggle" onclick="toggleChips(this)">Examples</span>
-    <span class="search-chip chip-extra" onclick="aiExample('Pulled elbow')">pulled elbow</span>
-    <span class="search-chip chip-extra" onclick="aiExample('PE')">PE</span>
-    <span class="search-chip chip-extra" onclick="aiExample('Complex laceration repair')">complex laceration</span>
+    Try <button class="search-chip" onclick="aiExample(this.textContent)">I reduced a shoulder under sedation</button>
+    <button class="search-chip" onclick="aiExample(this.textContent)">I drained a large abscess</button>
   </div>
   <div class="search-examples" id="searchExamples">
-    <span class="search-chip chip-fav" id="favChip" onclick="toggleFavMode()" style="display:none" title="Show only your starred codes">★ Favourites</span>
-    <span class="search-chip" onclick="setQuery('night premium')">night premium</span>
-    <span class="search-chip" onclick="setQuery('G521')">G521</span>
-    <span class="search-chip" onclick="setQuery('fracture reduction')">fracture reduction</span>
-    <span class="search-chip chip-toggle" onclick="toggleChips(this)">Examples</span>
-    <span class="search-chip chip-extra" onclick="setQuery('abscess')">abscess</span>
-    <span class="search-chip chip-extra" onclick="setQuery('critical care')">critical care</span>
-    <span class="search-chip chip-extra" onclick="setQuery('sedation')">sedation</span>
+    <button class="search-chip chip-fav" id="favChip" onclick="toggleFavMode()" style="display:none">★ Favourites</button>
+    <span>Try</span> <button class="search-chip" onclick="setQuery(this.textContent)">night premium</button>
+    <button class="search-chip" onclick="setQuery(this.textContent)">G521</button>
+    <button class="search-chip" onclick="setQuery(this.textContent)">fracture reduction</button>
   </div>
+  <button id="aiEnterHint" onclick="aiSearch('enter')"></button>
   </div>
 </div>
   
@@ -384,6 +326,11 @@
   <span class="sp-cta">See how it works &rarr;</span>
 </a>
 
+<section id="recent" hidden>
+  <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 4V10H9M3 10A9 9 0 1 1 4 17M12 6V12L16 14"/></svg> Recently searched<button id="clearRecent">Clear</button></h2>
+  <div id="recentList"></div>
+</section>
+<dialog id="codeDetail" aria-labelledby="detailTitle"><form method="dialog"><button aria-label="Close details">×</button></form><div></div></dialog>
 <div id="fav-empty" style="display:none"></div>
 
 <button type="button" id="ai-nudge" class="ai-nudge" hidden onclick="setSearchMode('ai', 'nudge')"><span>No codes match <b id="ai-nudge-q"></b>. ✦ Try AI Search</span><span class="go">AI Search →</span></button>
@@ -559,7 +506,10 @@ function rerender() {
 // pushes results down. GA tracking lives in sponsor.js.
 const sponsorCard = document.getElementById('sponsor-card');
 function renderSponsor() {
-  sponsorCard.hidden = !!document.getElementById('query').value.trim();
+  sponsorCard.hidden = !!searchField.value.trim();
+  document.body.classList.toggle('has-query', !!searchField.value);
+  document.getElementById('clearQuery').hidden = !searchField.value;
+  renderRecent();
 }
 
 // ── All · Billing · Diagnostic switch ────────────────────────────────────────
@@ -575,7 +525,8 @@ function setKind(kind) {
   document.body.classList.remove('kind-billing', 'kind-diag');
   if (kind !== 'all') document.body.classList.add('kind-' + kind);
   for (const b of document.querySelectorAll('#kind-switch button'))
-    b.setAttribute('aria-checked', b.dataset.k === kind);
+    selectRadio(b, b.dataset.k === kind);
+  renderRecent();
 }
 function renderKindSwitch() {
   const sw = document.getElementById('kind-switch');
@@ -806,7 +757,7 @@ function renderDiag(query) {
   for (const x of shown) {
     const r = x.r;
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td><span class="fav-code">${Fav.btn('diag', r[0])}${highlight(r[0], q)}</span></td><td>${highlight(r[1], q)}${BestMatch.pill(x)}</td>`;
+    tr.innerHTML = `<td><span class="fav-code">${Fav.btn('diag', r[0])}${codeButton('diag',r[0],highlight(r[0], q))}</span></td><td>${highlight(r[1], q)}${x === shown[0] ? BestMatch.pill(x) : ''}</td>`;
     frag.appendChild(tr);
   }
   diagTbody.appendChild(frag);
@@ -983,16 +934,17 @@ function render(query) {
 
   const frag = document.createDocumentFragment();
   for (const x of shown) {
-    const [code, desc, fee, cat, notes] = x.r;
-    const feeStr = fee !== null ? "$" + fee.toFixed(2) : "—";
+    const [code, desc, , cat] = x.r;
+    const feeStr = formatFee(x.r);
+    const notes = displayNotes(x.r);
     const extNote = EXTENDED_NOTES[code] || "";
 
     // Desktop table row
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><span class="fav-code">${Fav.btn('billing', code)}${highlight(code, q)}</span></td>
+      <td><span class="fav-code">${Fav.btn('billing', code)}${codeButton('billing',code,highlight(code, q))}</span></td>
       <td>
-        ${highlight(desc, q)}${BestMatch.pill(x)}${extNote ? `<button class="info-btn" onclick="toggleExtNote(this)" title="Show details">Details</button><div class="ext-note">${extNote}</div>` : ""}
+        ${highlight(desc, q)}${x === shown[0] ? BestMatch.pill(x) : ''}${extNote ? `<button class="info-btn" onclick="toggleExtNote(this)" title="Show details">Details</button><div class="ext-note">${extNote}</div>` : ""}
         <div class="cat-pill">${highlight(cat, q)}</div>
         ${notes ? `<div class="note">${/[<>]/.test(notes) ? notes : highlight(notes, q)}</div>` : ""}
       </td>
@@ -1005,10 +957,10 @@ function render(query) {
     const hasDetails = !!(cat || notes || extNote);
     card.innerHTML = `
       <div class="card-top">
-        <span class="card-code fav-code">${Fav.btn('billing', code)}${highlight(code, q)}</span>
+        <span class="card-code fav-code">${Fav.btn('billing', code)}${codeButton('billing',code,highlight(code, q))}</span>
         <span class="card-fee">${feeStr}</span>
       </div>
-      <div class="card-desc">${highlight(desc, q)}${BestMatch.pill(x)}</div>
+      <div class="card-desc">${highlight(desc, q)}${x === shown[0] ? BestMatch.pill(x) : ''}</div>
       ${hasDetails ? `
       <button class="card-details-btn" onclick="toggleCardNote(this)">Details ›</button>
       <div class="card-details-panel">
@@ -1029,24 +981,17 @@ function setQuery(text) {
   input.focus();
 }
 
-function toggleChips(btn) {
-  const expanded = btn.parentElement.classList.toggle('expanded');
-  btn.textContent = expanded ? 'Hide' : 'Examples';
-}
-
-// ── hide example chips once scrolled, mobile only ──────────────────────────────
-if (matchMedia('(max-width: 640px)').matches) {
-  const searchBarEl = document.querySelector('.search-bar');
-  window.addEventListener('scroll', () => {
-    searchBarEl.classList.toggle('scrolled', window.scrollY > 8);
-  }, { passive: true });
-}
-
 // ── debounced input handler ───────────────────────────────────────────────────
 let timer;
 document.getElementById("query").addEventListener("input", e => {
   clearTimeout(timer);
-  if (aiMode) { aiTyping(); return; }
+  if (aiMode) { aiSeq++; aiShownFor = null; aiTyping(); return; }
+  renderSponsor();
+  if (!e.target.value.trim()) {
+    BestMatch.request('');
+    rerender();
+    return;
+  }
   timer = setTimeout(() => {
     BestMatch.request(e.target.value);
     rerender();
@@ -1066,14 +1011,13 @@ const AI_ENDPOINT = new URLSearchParams(location.search).get('engine') === 'ai'
   ? '/.netlify/functions/search'
   : '/.netlify/functions/hybrid-search';
 const ICON_SEARCH = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>';
-const ICON_SPARK  = '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>';
+const ICON_SPARK = '<path d="M12 1Q13 11 23 12Q13 13 12 23Q11 13 1 12Q11 11 12 1Z"/>';
 const ICON_COIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M14.5 9h-3.2a1.8 1.8 0 0 0 0 3.6h1.4a1.8 1.8 0 0 1 0 3.6H9.5M12 7.2v1.8M12 15v1.8"></path></svg>';
 const ICON_TAG  = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5l9-9H20v7.5l-9 9z"></path><circle cx="16.2" cy="7.8" r="1.3"></circle></svg>';
 const PLACEHOLDER = {
-  codes: 'Search code, procedure, or diagnosis…',
-  ai:    'Describe a procedure, injury, or diagnosis…',
+  codes: 'Search code, procedure or diagnosis…',
+  ai:    'Describe the procedure or encounter…',
 };
-const AI_SEEN_KEY = 'ai-search-seen';
 const aiBox = document.getElementById('ai-results-container');
 
 let aiShownFor = null;   // query whose results are on screen
@@ -1081,33 +1025,40 @@ let aiSeq = 0;           // drops answers to superseded searches
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-document.getElementById('aiNew').hidden = lsGet(AI_SEEN_KEY) === '1';
 
 function setSearchMode(mode, source) {
   const ai = mode === 'ai';
   if (ai === aiMode) return;
+  clearTimeout(timer);
   aiMode = ai;
-  const input = document.getElementById('query');
+  const input = searchField;
   document.body.classList.toggle('ai-mode', ai);
   for (const b of document.querySelectorAll('.mode-switch button'))
-    b.setAttribute('aria-checked', b.dataset.mode === mode);
+    selectRadio(b, b.dataset.mode === mode);
   document.getElementById('searchIcon').innerHTML = ai ? ICON_SPARK : ICON_SEARCH;
   if (!favKind) input.placeholder = PLACEHOLDER[mode];
   if (ai) {
-    lsSet(AI_SEEN_KEY, '1');
-    document.getElementById('aiNew').hidden = true;
+    BestMatch.request('');
+    input.setAttribute('aria-describedby','searchHint');
     kindN.billing = kindN.diag = null;
     aiBox.innerHTML = ''; aiShownFor = null;
     document.getElementById('ai-disclaimer').hidden = true;
     renderKindSwitch();
-    // Switching with text in the box searches it straight away.
-    if (input.value.trim()) aiSearch(source); else aiTyping();
+    aiTyping();
+    if (input.value.trim()) {
+      // Paint the privacy reminder before sending an existing query.
+      const seq = ++aiSeq;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (aiMode && aiSeq === seq) aiSearch(source);
+      }));
+    }
   } else {
+    input.removeAttribute('aria-describedby');
     aiSeq++;   // ignore an AI answer still in flight
     BestMatch.request(input.value);
     rerender();
   }
-  input.focus();
+  if (source !== 'keyboard' && source !== 'link') input.focus({preventScroll:true});
 }
 
 // Under the box in AI mode: "Press Enter" while there's unsearched text.
@@ -1116,29 +1067,22 @@ function aiTyping() {
   document.getElementById('aiEnterHint').innerHTML =
     q && q !== aiShownFor ? 'Press <kbd>Enter</kbd> to search' : '';
   renderSponsor();
-  if (!q) { aiBox.innerHTML = ''; aiShownFor = null; document.getElementById('ai-disclaimer').hidden = true; kindN.billing = kindN.diag = null; renderKindSwitch(); }
+  if (!q || q !== aiShownFor) { aiBox.innerHTML = ''; aiShownFor = null; document.getElementById('ai-disclaimer').hidden = true; kindN.billing = kindN.diag = null; renderKindSwitch(); }
 }
 
 function aiExample(text) {
-  document.getElementById('query').value = text;
+  searchField.value = text;
   aiSearch('chip');
 }
 
-// Code search found nothing in either list: offer AI Search, and pulse its
-// button once per query so the eye goes there.
-let nudgedFor = '';
 function renderAiNudge(query) {
   const q = (query || '').trim();
-  const none = !!q && kindN.billing === 0 && kindN.diag === 0;
+  const none = !favKind && !!q && kindN.billing === 0 && kindN.diag === 0;
   document.getElementById('ai-nudge').hidden = !none;
   if (!none) return;
   document.getElementById('ai-nudge-q').textContent = '"' + q + '"';
   billingSection.style.display = 'none';
   diagSection.style.display = 'none';
-  if (nudgedFor === q) return;
-  nudgedFor = q;
-  const btn = document.querySelector('.mode-switch .mode-ai');
-  btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse');
 }
 
 function escapeHtml(str) {
@@ -1156,12 +1100,13 @@ function aiSection(kind, results, error) {
   if (!results.length)
     return wrap(`<div class="ai-results-header">No ${billing ? 'billing' : 'diagnostic'} codes match that search</div>`);
   const favKindOf = billing ? 'billing' : 'diag';
-  const code = r => `<span class="fav-code">${Fav.btn(favKindOf, r.code)}${escapeHtml(r.code)}</span>`;
+  const code = r => `<span class="fav-code">${Fav.btn(favKindOf, r.code)}${codeButton(favKindOf,r.code,escapeHtml(r.code))}</span>`;
+  const feeOf = r => formatFee(lookupCode('billing', r.code), r.fee);
   const rows = results.map(r => billing
-    ? `<tr><td>${code(r)}</td><td>${escapeHtml(r.description)}</td><td class="td-fee">${escapeHtml(r.fee || '')}</td></tr>`
+    ? `<tr><td>${code(r)}</td><td>${escapeHtml(r.description)}</td><td class="td-fee">${escapeHtml(feeOf(r))}</td></tr>`
     : `<tr><td>${code(r)}</td><td>${escapeHtml(r.description)}</td></tr>`).join('');
   const cardItems = results.map(r => `<div class="result-card">
-      <div class="card-top"><span class="card-code">${code(r)}</span>${billing ? `<span class="card-fee">${escapeHtml(r.fee || '—')}</span>` : ''}</div>
+      <div class="card-top"><span class="card-code">${code(r)}</span>${billing ? `<span class="card-fee">${escapeHtml(feeOf(r))}</span>` : ''}</div>
       <div class="card-desc">${escapeHtml(r.description)}</div>
     </div>`).join('');
   return wrap(`<table>
@@ -1206,6 +1151,9 @@ async function aiSearch(source) {
   }
 }
 
+</script>
+<script src="search-ui.js"></script>
+<script>
 // initial render
 render("");
 renderDiag("");
@@ -1392,6 +1340,5 @@ function dismissCOTD(optOut) {
 // }, { capture: true });
 </script>
 <script src="sponsor.js?v=2"></script>
-<script src="pace.js?v=2"></script>
 </body>
 </html>
