@@ -1,16 +1,20 @@
-/* ── Sponsor card (ResolvMD) — on every sidebar page. The search pages hide it
-   once a search starts; elsewhere sponsor.js builds it at the top of <main>. ── */
+/* ── Sponsor card (ResolvMD) — on every sidebar page, and after the 3rd billing
+   result on the home search. sponsor.js builds it inside each .sp-wrap. The
+   search pages hide the top one once a search starts. ── */
+.sp-wrap { margin: 0 0 14px; }
+.sp-wrap[hidden] { display: none; }
 .sp-card {
   --sp-brand: #0156cd; --sp-brand-deep: #0046ad; --sp-wash: #eaf2fe; --sp-line: #cfe0fa;
-  display: flex; gap: 16px; align-items: center; margin: 0 0 14px;
+  position: relative;
+  display: flex; gap: 16px; align-items: center;
   background: linear-gradient(100deg, var(--sp-wash) 0%, #fff 65%);
   border: 1px solid var(--sp-line); border-left: 4px solid var(--sp-brand);
-  border-radius: 12px; padding: 16px 18px; text-decoration: none;
+  border-radius: 12px; padding: 16px 18px; text-decoration: none; text-align: left;
   box-shadow: 0 1px 2px rgba(15,26,36,.04), 0 4px 14px rgba(1,86,205,.07);
   transition: box-shadow .15s, transform .15s;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 400; cursor: pointer;
 }
-.sp-card[hidden] { display: none; }
 .sp-card:hover { box-shadow: 0 2px 4px rgba(15,26,36,.05), 0 8px 22px rgba(1,86,205,.13); transform: translateY(-1px); }
 .sp-body { flex: 1; min-width: 0; }
 .sp-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
@@ -24,22 +28,55 @@
   font-size: 1rem; font-weight: 650; color: var(--sc-ink); line-height: 1.3;
   letter-spacing: -0.01em; font-variation-settings: 'opsz' 32;
 }
-.sp-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
-.sp-tag {
-  font-size: 0.72rem; font-weight: 600; color: var(--sp-brand-deep);
-  background: #fff; border: 1px solid var(--sp-line); border-radius: 999px; padding: 2px 9px;
+.sp-sub { font-size: 0.84rem; color: var(--sc-ink); line-height: 1.45; margin-top: 6px; }
+.sp-sub p { margin: 0; }
+.sp-sub p + p { margin-top: 2px; color: var(--sc-muted); font-size: 0.8rem; }
+/* Sits above the button's stretched click area so it opens its own page. */
+.sp-terms {
+  position: relative; z-index: 1; display: inline-block; margin-top: 5px;
+  font-size: 0.7rem; color: var(--sp-brand-deep); text-decoration: underline;
 }
+.sp-terms:hover { color: var(--sp-brand); }
 .sp-cta {
   font-size: 0.85rem; font-weight: 700; color: #fff; background: var(--sp-brand);
-  border-radius: 8px; padding: 10px 16px; white-space: nowrap;
+  border-radius: 8px; padding: 10px 16px; white-space: nowrap; text-decoration: none;
   box-shadow: 0 2px 6px rgba(1,86,205,.3); transition: background .15s;
 }
+.sp-cta::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.sp-cta:focus-visible { outline: 3px solid var(--sp-brand); outline-offset: 3px; }
 .sp-card:hover .sp-cta { background: var(--sp-brand-deep); }
+
+/* "New" line above the card, in ShiftCodes' own voice. Slides in once, the
+   first time the card comes on screen. */
+.sp-announce {
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%;
+  margin: 0 0 8px; padding: 5px 12px 5px 6px; box-sizing: border-box;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.8rem; line-height: 1.35; color: var(--sc-ink); text-decoration: none;
+  background: #fff; border: 1px solid #cfe0fa; border-radius: 999px;
+  opacity: 0; transform: translateY(6px); transition: opacity .45s ease-out, transform .45s ease-out;
+}
+.sp-announce.sp-in { opacity: 1; transform: none; }
+.sp-announce:hover { border-color: #0156cd; }
+.sp-announce b {
+  flex: none; background: #0156cd; color: #fff; border-radius: 999px;
+  padding: 1px 8px; font-size: 0.7rem; font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-announce { transition: none; }
+}
+
+/* In the billing results table: a full-width row, without the row styles. */
+tbody tr.sp-row, tbody tr.sp-row:hover { background: transparent; border-bottom: none; cursor: default; }
+tbody tr.sp-row > td { padding: 8px 0; text-align: left; font-weight: 400; font-size: inherit; letter-spacing: normal; }
+tr.sp-row .sp-wrap, #cards .sp-wrap { margin: 0; }
+
 /* Breathing room under the search toolbar on desktop. */
 @media (min-width: 641px) {
-  .sp-card { margin: 14px 0 20px; }
+  .sp-wrap { margin: 14px 0 20px; }
 }
 @media (max-width: 640px) {
   .sp-card { flex-wrap: wrap; gap: 12px; padding: 14px; }
-  .sp-cta { width: 100%; text-align: center; }
+  .sp-cta { width: 100%; text-align: center; box-sizing: border-box; }
+  .sp-announce { border-radius: 12px; align-items: flex-start; }
 }
