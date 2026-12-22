@@ -16,7 +16,7 @@
 // Middle-clicks count too (auxclick), as doctors open links in new tabs.
 window.Sponsor = (function () {
   const OFFER_URL = 'https://www.resolvmd.com/shiftcodes?utm_source=shiftcodes&utm_medium=banner&utm_campaign=shiftcodes_benefits';
-  const TERMS_URL = 'https://clever-position-824084--ontario-offer-terms-xva4wjfud.framer.app/ontario-offer-terms';
+  const TERMS_URL = 'https://www.resolvmd.com/ontario-offer-terms';
   // The "New" line above the card stops showing after this date, so it
   // doesn't become something regular users learn to skip.
   const ANNOUNCE_UNTIL = new Date('2027-02-15T00:00:00-05:00');
@@ -25,7 +25,7 @@ window.Sponsor = (function () {
     `<a class="${cls}" href="${href}" target="_blank" rel="sponsored noopener">${text}</a>`;
 
   const announce = () => new Date() < ANNOUNCE_UNTIL
-    ? link('sp-announce', OFFER_URL, '<b>New</b> ResolvMD\u2019s offer for ShiftCodes users: 3 months off your first year')
+    ? link('sp-announce', OFFER_URL, '<b>New</b><span><strong>Early access for ShiftCodes users:</strong> 3 months off your first year</span>')
     : '';
 
   const card = () =>
@@ -35,7 +35,7 @@ window.Sponsor = (function () {
         '<div class="sp-head">Let us handle your billing, and get 3 months off your first year!</div>' +
         '<div class="sp-sub">' +
           '<p>ResolvMD is a billing service that handles your claims and follows up on rejections, so you can focus on your patients.</p>' +
-          '<p>Offer open to Ontario physicians who join between January 12 and April 30, 2027.</p>' +
+          '<p>Offer open to Ontario physicians who join by April 30, 2027.</p>' +
         '</div>' +
         link('sp-terms', TERMS_URL, 'Offer terms and conditions') +
       '</div>' +
