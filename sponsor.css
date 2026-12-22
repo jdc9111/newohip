@@ -77,6 +77,10 @@ tr.sp-row .sp-wrap, #cards .sp-wrap { margin: 0; }
 @media (min-width: 641px) {
   .sp-wrap { margin: 14px 0 20px; }
 }
+/* On the desktop home screen, set apart from the search tools above. */
+@media (min-width: 901px) {
+  body:not(.fav-view) > main .sp-wrap[data-placement="home"] { margin-top: 36px; }
+}
 @media (max-width: 640px) {
   .sp-card { flex-wrap: wrap; gap: 12px; padding: 14px; }
   .sp-cta { width: 100%; text-align: center; box-sizing: border-box; }
