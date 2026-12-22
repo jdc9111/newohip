@@ -24,9 +24,14 @@ window.Sponsor = (function () {
   const link = (cls, href, text) =>
     `<a class="${cls}" href="${href}" target="_blank" rel="sponsored noopener">${text}</a>`;
 
-  const announce = () => new Date() < ANNOUNCE_UNTIL
-    ? link('sp-announce', OFFER_URL, '<b>New</b><span><strong>Early access for ShiftCodes users:</strong> 3 months off your first year</span>')
-    : '';
+  // The offer opens to everyone on this date, so it's no longer early access.
+  const EARLY_ACCESS_UNTIL = new Date('2027-01-12T00:00:00-05:00');
+  function announce() {
+    const now = new Date();
+    if (now >= ANNOUNCE_UNTIL) return '';
+    const lead = now < EARLY_ACCESS_UNTIL ? 'Early access for ShiftCodes users:' : 'For ShiftCodes users:';
+    return link('sp-announce', OFFER_URL, `<b>New</b> <span><strong>${lead}</strong> 3 months off your first year</span>`);
+  }
 
   const card = () =>
     '<div class="sp-card">' +
